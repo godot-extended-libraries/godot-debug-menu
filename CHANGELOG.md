@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Framerate reporting is now correct when the game is paused.
+- Fix graphics API and rendering method labels by reading active renderer information when available, or the selected renderer's driver setting otherwise.
 
 ## [1.2.0] - 2023-12-15
 

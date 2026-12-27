@@ -154,7 +154,7 @@ func update_settings_label() -> void:
 	if ProjectSettings.has_setting("application/config/version"):
 		settings.text += "Project Version: %s\n" % ProjectSettings.get_setting("application/config/version")
 
-	var rendering_method := str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method"))
+	var rendering_method := _get_rendering_method()
 	var rendering_method_string := rendering_method
 	match rendering_method:
 		"forward_plus":
@@ -237,6 +237,22 @@ func update_settings_label() -> void:
 		settings.text += "\n2D Antialiasing: %s" % antialiasing_2d_string
 
 
+# Read the actual renderer on Godot 4.4 and later. Older versions only expose
+# the requested project settings, which may not reflect automatic fallbacks.
+func _get_rendering_method() -> String:
+	if RenderingServer.has_method("get_current_rendering_method"):
+		return str(RenderingServer.call("get_current_rendering_method"))
+	return str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method"))
+
+
+func _get_rendering_driver(rendering_method: String) -> String:
+	if RenderingServer.has_method("get_current_rendering_driver_name"):
+		return str(RenderingServer.call("get_current_rendering_driver_name"))
+	if rendering_method == "gl_compatibility":
+		return str(ProjectSettings.get_setting_with_override("rendering/gl_compatibility/driver"))
+	return str(ProjectSettings.get_setting_with_override("rendering/rendering_device/driver"))
+
+
 ## Update hardware/software information label (this never changes at runtime).
 func update_information_label() -> void:
 	var adapter_string := ""
@@ -267,8 +283,8 @@ func update_information_label() -> void:
 		# Release export template build.
 		release_string = "release"
 
-	var rendering_method := str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method"))
-	var rendering_driver := str(ProjectSettings.get_setting_with_override("rendering/rendering_device/driver"))
+	var rendering_method := _get_rendering_method()
+	var rendering_driver := _get_rendering_driver(rendering_method)
 	var graphics_api_string := rendering_driver
 	if rendering_method != "gl_compatibility":
 		if rendering_driver == "d3d12":
